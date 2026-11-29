@@ -1,11 +1,13 @@
 
+from ast import expr_context
 import os
 import base64
 import mimetypes
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from openai import OpenAI
+from loguru import logger
 
 
 class LLM:
@@ -15,7 +17,8 @@ class LLM:
         model_name: str,
         system_prompt: str,
         temperature: float = 0.7,
-        max_tokens: int = 4096,
+        max_tokens: int = 8192,
+        decision_model_name: str|None = None,
     ):
         self.model_name = model_name
         self.model_provider = model_provider
@@ -122,11 +125,17 @@ class LLM:
 
         content = response.choices[0].message.content
 
-        try:
-            return output_schema.model_validate_json(content)
-
-        except Exception as e:
-            return None
+        if output_schema==None:
             return content
-            # logger.info(f"Response does not match schema: {content}")
-    
+        else:
+
+            try:
+                return output_schema.model_validate_json(content)
+
+            except ValidationError:
+                return f"json schema parsing failed with validation error\n\nraw content below:\n{content}"
+            except Exception as e:
+                logger.error(f"json schema parsing failed with {str(e)}")
+
+    def generate_probabilities(self, prompt, decision_options) -> dict[str:float]:
+        pass    
