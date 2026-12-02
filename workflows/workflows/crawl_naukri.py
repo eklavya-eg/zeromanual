@@ -3,7 +3,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Literal, Optional, Sequence
 from uuid import UUID, uuid4
 
 import httpx
@@ -42,9 +42,13 @@ class CrawledJobData(BaseModel):
     job_title: str = Field(min_length=1, max_length=500)
     rating: Optional[float] = Field(default=None)
     experience_min: Optional[int] = Field(default=None)
-    salary_max: Optional[int] = Field(default=None, description="in lpa and inr")
+    pay_max: Optional[int] = Field(default=None, description="in lpa and inr")
     location: Optional[list[str]] = Field(default=None)
     skills: Optional[list[str]] = Field(default=None)
+
+
+class ScoredJobData(CrawledJobData):
+    score: int = Field(default=0, ge=0, le=100, description="keep it between 0-100")
 
 
     # Job Title: AI Engineer
@@ -57,20 +61,6 @@ class CrawledJobData(BaseModel):
     # Description: Skillsets needed: Programming language: Python or Go Agent SDK: Google ADK ...
     # Skills: Artificial Intelligence, Google, Orchestration, Python, MCP, Vertex, Adk
     # Posted: 2 Days Ago
-
-
-
-    @field_validator("package", mode="before")
-    @classmethod
-    def normalize_package(cls, value: Any) -> Any:
-        if value is None:
-            return "NA"
-        if isinstance(value, str):
-            value = value.strip()
-            if value.lower() in {"", "na", "n/a", "not disclosed", "not mentioned"}:
-                return "NA"
-        return value
-
 
 class CrawledJobsResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -94,7 +84,7 @@ class CrawlNaukri:
         self.producer = producer
         self.transport = transport
         self.conditional_filter = True
-        self.ai_filter = False
+        self.score_model : Literal["ai", "system"] = "system"
         self.job_title_blacklist = {"student", "train", "java", "sr. ", "sr ", "senior", "trainee", "fullstack", "frontend", "ui", "data science", "data engineer", "data analyst", "data scientist", "data architect", "analyst", "full stack", "full-stack", "ui/ux", "business analyst", "bi", "tableau", "bi developer", "support", "front end", "lead"}
 
     @staticmethod
@@ -122,7 +112,7 @@ class CrawledJobData(BaseModel):
     job_title: str = Field(min_length=1, max_length=500)
     rating: Optional[float] = Field(default=None)
     experience_min: Optional[int] = Field(default=None)
-    salary_max: Optional[int] = Field(default=None, description="in lpa and inr")
+    pay_max: Optional[int] = Field(default=None, description="in lpa and inr")
     location: Optional[list[str]] = Field(default=None)
     skills: Optional[list[str]] = Field(default=None)
 """
@@ -141,7 +131,7 @@ class CrawledJobData(BaseModel):
                 unique[url] = job.model_copy(update={"job_url": HttpUrl(url)})
         return list(unique.values())
 
-    def enqueue_jobs(self, jobs: list[CrawledJobData]) -> list[dict[str, str]]:
+    def enqueue_jobs(self, jobs: Sequence[ScoredJobData | CrawledJobData]) -> list[dict[str, str]]:
         if not jobs:
             return []
         owned_producer = self.producer is None
@@ -153,7 +143,10 @@ class CrawledJobData(BaseModel):
                     "job_url": str(job.job_url),
                     "job_title": job.job_title,
                     "company_name": job.company_name,
-                    "package": job.package,
+                    "package": job.pay_max or "NA",
+                    "experience": job.experience_min or "NA",
+                    "location": job.location or [],
+                    "score": job.score if isinstance(job, ScoredJobData) else 0,
                     "platform": "Naukri",
                     "retry": self.config.retry.model_dump(),
                     "max_browser_steps": self.config.max_browser_steps,
@@ -199,26 +192,55 @@ class CrawledJobData(BaseModel):
                 raise ValueError("Browser agent completed without crawl output")
             results.append(text)
             jobs = self.extract_jobs([text])
+            if len(jobs) == 0:
+                logger.warning("No jobs found for task %r", task)
+                continue
 
             if self.conditional_filter:
-                jobs = self.system_one_filtered(jobs)
+                jobs = self.conditional_filtering(jobs)
             
-            if self.ai_filter:
-                jobs = self.system_one_filtered(jobs)
+            all_jobs.extend(jobs)
 
-            all_jobs.extend([jobs])
+        all_jobs = list({job.job_url: job for job in all_jobs}.values())  # deduplicate jobs by job_url
 
-        published = self.enqueue_jobs(all_jobs)
-        return {"session_id": session_id, "jobs_found": len(all_jobs), "jobs_queued": len(published), "tasks": published}
+        if self.score_model == "ai":
+            scored_jobs = self.ai_scoring(all_jobs)
+        else:
+            scored_jobs = self.system_scoring(all_jobs)
+        published = self.enqueue_jobs(scored_jobs)
+        return {"session_id": session_id, "jobs_found": len(scored_jobs), "jobs_queued": len(published), "tasks": published}
 
     def conditional_filtering(self, jobs: list[CrawledJobData]) -> list[CrawledJobData]:
         job_title_blacklist = self.job_title_blacklist
         jobs = [job for job in jobs if not any(black in job.job_title.lower() for black in job_title_blacklist)] # filtering out jobs with blacklisted keywords in job title
         return jobs
-        
+
+    def system_scoring(self, jobs: list[CrawledJobData], cap: int = 70) -> list[ScoredJobData]:
+        # job title
+        fav = {"ai", "sde", "software engineer", "software developer", "backend", "forward deployed engineer", "fde", "deployed", "devops", "deployment", "deploy", "product engineer", "product", "ai engineer"}
+        fav_location_1 = {"new delhi", "newdelhi", "delhi", "gurugram", "gurgaon", "noida"}
+        fav_location_2 = {"pune", "mumbai", "hyderabad", "bangalore", "bengaluru", "chennai"}
+        scored_jobs: list[ScoredJobData] = []
+        for job in jobs:
+            score = 0
+            if any(word in job.job_title.lower() for word in fav):
+                score += 20
+            if job.rating and job.rating >= 3.9:
+                score += 20
+            if job.experience_min is not None and job.experience_min <= 3:
+                score += 20
+            if job.pay_max and job.pay_max >= 12:
+                score += 20
+            if job.location and any(loc.lower() in fav_location_1 for loc in job.location):
+                score += 20
+            elif job.location and any(loc.lower() in fav_location_2 for loc in job.location):
+                score += 10
+            scored_jobs.append(ScoredJobData(**job.model_dump(), score=score))
+        scored_jobs = sorted(scored_jobs, key=lambda x: x.score, reverse=True)
+        return scored_jobs[:cap]
     
-    def ai_filtering(jobs: list[CrawledJobData]) -> list[CrawledJobData]:
-        pass
+    def ai_scoring(self, jobs: list[CrawledJobData]) -> list[ScoredJobData]:
+        return [ScoredJobData(**job.model_dump()) for job in jobs]
 
     def invoke_browser_agent(
         self,
