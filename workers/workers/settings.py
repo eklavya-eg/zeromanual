@@ -19,12 +19,26 @@ class JobApplicationPayload(BaseModel):
     job_url: HttpUrl
     job_title: str = Field(min_length=1, max_length=500)
     company_name: str = Field(min_length=1, max_length=500)
-    package: str = Field(default="NA", min_length=1, max_length=500)
+    package: str = Field(default="NA", min_length=1, max_length=100)
+    experience: str = Field(default="NA", min_length=1, max_length=10)
+    location: list[str] = Field(default_factory=list)
+    score: int = Field(default=0, ge=0, le=100)
     platform: str = Field(default="NA", min_length=1, max_length=160)
     retry: RetryPolicy = Field(default_factory=RetryPolicy)
     profile_path: str | None = None
     resume_path: str | None = None
     max_browser_steps: int = Field(default=100, ge=1, le=500)
+
+    # "job_url": str(job.job_url),
+    # "job_title": job.job_title,
+    # "company_name": job.company_name,
+    # "package": job.pay_max or "NA",
+    # "experience": job.experience_min or "NA",
+    # "location": job.location or [],
+    # "score": job.score if isinstance(job, ScoredJobData) else 0,
+    # "platform": "Naukri",
+    # "retry": self.config.retry.model_dump(),
+    # "max_browser_steps": self.config.max_browser_steps,
     
     @field_validator("job_title", "company_name", mode="before")
     @classmethod
