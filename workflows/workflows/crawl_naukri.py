@@ -18,16 +18,18 @@ from workflows.utils.llm import StructuredLLM
 logger = logging.getLogger(__name__)
 JOB_APPLICATION_TASK = "workers.apply_to_job"
 
+class CrawlNaukriPayloadBreadCrumb(BaseModel):
 
-class CrawlNaukriPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_default=True)
-
-    naukri_url: HttpUrl = "https://www.naukri.com/mnjuser/recommendedjobs"
-    breadcrumb_visits: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+    bredcrumb_visits: list[Annotated[str, Field(min_length=1, max_length=400)]] = Field(
         default_factory=lambda: ["Applies", "Handpicked for you", "Recent Activity", "Profile", "Preferences", "You might like"],
         validation_alias=AliasChoices("breadcrumb_visits", "bredcrumb_visits"),
         max_length=50,
     )
+class CrawlNaukriPayload(CrawlNaukriPayloadBreadCrumb):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_default=True)
+
+    naukri_url: HttpUrl = "https://www.naukri.com/mnjuser/recommendedjobs"
+
     retry: RetryPolicy = Field(default_factory=RetryPolicy)
     max_browser_steps: int = Field(default=100, ge=1, le=500)
     browser_timeout_seconds: float = Field(default=600, gt=0, le=86400)
@@ -90,6 +92,33 @@ class CrawlNaukri:
     @staticmethod
     def _on_retry(attempt: int, delay: float, error: Exception) -> None:
         logger.warning("Browser/LLM request failed; retry %s in %.1fs (%s)", attempt, delay, type(error).__name__)
+
+    def extract_bredcrumbvisits(self, results: list[str]) -> list[CrawledJobData]:
+        llm = self.llm or StructuredLLM(provider=self.settings.llm_provider, model=self.settings.llm_model)
+        response = retry_call(
+            "extract_jobs", llm.generate,
+            system_prompt=(
+"""
+youll receive structured data, you have to return specific json format or if data is empty then return empty list but in exactly same json fomat
+here is the data format:
+
+class CrawlNaukriPayloadBreadCrumb(BaseModel):
+
+    bredcrumb_visits: list[Annotated[str, Field(min_length=1, max_length=400)]] = Field(
+        default_factory=lambda: ["Applies", "Handpicked for you", "Recent Activity", "Profile", "Preferences", "You might like"],
+        validation_alias=AliasChoices("breadcrumb_visits", "bredcrumb_visits"),
+        max_length=50,
+    )
+"""
+            ),
+            prompt=json.dumps(results, ensure_ascii=False),
+            schema=CrawlNaukriPayloadBreadCrumb,
+            policy=self.config.retry,
+            retry_on=(APIConnectionError, APITimeoutError, RateLimitError),
+            on_retry=self._on_retry,
+        )
+        validated = CrawlNaukriPayloadBreadCrumb.model_validate(response)
+        return validated.bredcrumb_visits
 
     def extract_jobs(self, results: list[str]) -> list[CrawledJobData]:
         llm = self.llm or StructuredLLM(provider=self.settings.llm_provider, model=self.settings.llm_model)
@@ -178,10 +207,21 @@ class CrawledJobData(BaseModel):
         extraction = (
             "Scroll to last to load all the available job listings and get all job listings from inspect or element's text (or any way suits you better) and return each fetched company's name, job title, absolute job URL, and INR annual pay (NA if unavailable and if range is available then consider highest in range), minimum experience required (if range is given get me lowest in range), skills in json format. No need to go to each job page you'll find such basic details outside."
         )
-        tasks = [f"Open {self.config.naukri_url}. From the same Naukri job recommendations page, open {label!r} section from breadcrumb, if this section is not there in breadcrumb return empty json format and close your task, but if this section is there navigate to it and {extraction}" for label in self.config.breadcrumb_visits[:]]
 
         results: list[str] = []
         all_jobs: list[CrawledJobData] = []
+
+        bredcrumb_visits = self.invoke_browser_agent(task="Get breadcrumb visits from Naukri job recommendations page. Below this title 'Recommended jobs for you' you will find list of sections. Return list of sections", session_id=session_id).get("result")
+        bredcrumb_visits = self.extract_bredcrumbvisits([bredcrumb_visits])
+        if len(bredcrumb_visits) == 0:
+            logger.warning("No breadcrumb visits found on Naukri job recommendations page")
+            return {"session_id": session_id, "jobs_found": 0, "jobs_queued": 0, "tasks": []}
+        else:
+            logger.info("Found %d breadcrumb visits on Naukri job recommendations page: %s", len(bredcrumb_visits), bredcrumb_visits)
+            self.config.bredcrumb_visits = bredcrumb_visits
+
+
+        tasks = [f"Open {self.config.naukri_url}. From the same Naukri job recommendations page, open {label!r} section from breadcrumb, if this section is not there in breadcrumb return empty json format and close your task, but if this section is there navigate to it and {extraction}" for label in self.config.bredcrumb_visits[:]]
         
         for task in tasks:
 
