@@ -41,6 +41,7 @@ def test_each_session_uses_an_isolated_profile_and_explicit_kill(monkeypatch, tm
         try:
             assert first_dir != second_dir
             assert one.options["keep_alive"] is True
+            assert "extend_system_message" not in one.options
             assert one.started and two.started
             assert (first_dir / "Profile 1" / "Preferences").read_text() == "original"
             assert not (first_dir / "Profile 1" / "LOCK").exists()

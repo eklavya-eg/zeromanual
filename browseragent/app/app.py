@@ -60,10 +60,13 @@ async def execute(payload: InvokePayload, browser: Browser | None = None) -> Inv
             ),
             user_data_dir=os.getenv("BROWSER_USER_DATA_DIR", r"D:\BroserUse\User Data"),
             profile_directory=os.getenv("BROWSER_PROFILE_DIRECTORY", "Profile 1"),
-            extend_system_message=browser_context
         )
     agent = Agent(
-        task=payload.task, llm=llm, browser=browser, available_file_paths=payload.available_file_paths
+        task=payload.task,
+        llm=llm,
+        browser=browser,
+        available_file_paths=payload.available_file_paths,
+        extend_system_message=browser_context,
     )
     try:
         history = await agent.run(max_steps=payload.max_steps)
@@ -176,6 +179,7 @@ async def invoke(
         except (RedisError, LlmConfigurationError) as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:
+            logger.exception("Browser agent execution failed")
             raise HTTPException(status_code=500, detail="Browser agent execution failed") from exc
 
     if payload.switch_callback is not None:
@@ -187,6 +191,7 @@ async def invoke(
     except LlmConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
+        logger.exception("Browser agent execution failed")
         raise HTTPException(status_code=500, detail="Browser agent execution failed") from exc
 
 
