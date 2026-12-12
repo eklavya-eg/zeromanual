@@ -225,7 +225,10 @@ class CrawledJobData(BaseModel):
         
         for task in tasks:
 
-            result = self.invoke_browser_agent(task=task, session_id=session_id)
+            try:
+                result = self.invoke_browser_agent(task=task, session_id=session_id)
+            except RuntimeError:
+                continue
 
             text = result.get("result")
             if not isinstance(text, str) or not text.strip():

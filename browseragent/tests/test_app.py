@@ -28,12 +28,19 @@ class FakeAgent:
     last_max_steps: int | None = None
     closed = False
     last_available_file_paths: list[str] | None = None
+    last_extend_system_message: str | None = None
 
     def __init__(
-        self, task: str, llm: object, browser: object, available_file_paths: list[str] | None = None
+        self,
+        task: str,
+        llm: object,
+        browser: object,
+        available_file_paths: list[str] | None = None,
+        extend_system_message: str | None = None,
     ) -> None:
         FakeAgent.last_task = task
         FakeAgent.last_available_file_paths = available_file_paths
+        FakeAgent.last_extend_system_message = extend_system_message
 
     async def run(self, max_steps: int) -> FakeHistory:
         FakeAgent.last_max_steps = max_steps
@@ -51,7 +58,14 @@ def test_health() -> None:
 
 
 def test_invoke_runs_browser_agent(monkeypatch) -> None:
-    monkeypatch.setattr(app_module, "Browser", lambda **kwargs: object())
+    browser_kwargs: dict[str, object] = {}
+
+    def fake_browser(**kwargs):
+        assert "extend_system_message" not in kwargs
+        browser_kwargs.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(app_module, "Browser", fake_browser)
     monkeypatch.setattr(app_module, "Agent", FakeAgent)
     monkeypatch.setattr(
         app_module,
@@ -80,6 +94,7 @@ def test_invoke_runs_browser_agent(monkeypatch) -> None:
     }
     assert FakeAgent.last_task == "Read the example page"
     assert FakeAgent.last_max_steps == 12
+    assert FakeAgent.last_extend_system_message == app_module.browser_context
     assert FakeAgent.closed is True
 
 
