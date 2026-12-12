@@ -140,12 +140,12 @@ class JobApplicationWorker:
         resume_id: str,
     ) -> str:
         return (
-            "Continue in the same browser session on the job page"
             "start applying to the job for the candidate. Use the supplied candidate profile for form "
             "fields. Upload the supplied PDF only when the application requires a separate "
             "resume or offers an option to upload a different resume. Resume PDF path is given below."
             "If a required answer is unavailable, fill it accordingly with the candidate's profile."
-            "Complete and submit the application, then return the final status and any confirmation reference. You can \n"
+            "Collect and list all key skills from the job description. If job description has specific skills section."
+            "Complete and submit the application, then return the final status, list of key skills from job description and any confirmation reference. You can \n"
             f"JOB TITLE: {payload.job_title}\n"
             f"COMPANY: {payload.company_name}\n"
             f"JOB URL: {payload.job_url}\n\n"
@@ -153,7 +153,9 @@ class JobApplicationWorker:
             f"RESUME UUID: {resume_id}\n"
             f"RESUME PDF: {resume_path}"
         )
-
+# TODO: #attachment:job_application.py see this file
+#attachment:job_application.py see this file 
+# here in run im tailoring the resume remove that part instead based on j
     def invoke_browser_agent(
         self,
         *,

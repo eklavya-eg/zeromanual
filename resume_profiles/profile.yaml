@@ -1,0 +1,201 @@
+name: Eklavya Gupta
+contact:
+  email: egmm0120@gmail.com
+  phone: +91-8287400178
+  linkedin: linkedin.com/in/eklavya-gupta-05668921b
+  github: github.com/eklavya-eg
+  website: eklavya.site
+  leetcode: leetcode.com/u/user1505KO/
+CurrentCtc: 7.8 LPA
+ExpectedCtc: 15 LPA
+DateOfBirth: 20-04-2003
+Degree: B.Tech (Bachelor of Technology), Computer Science Engineering (Specialization in AI & ML)
+redflags:
+- I dont want to work as data scientist or data analyst or any data-related roles, Also i dont want to work for frontend like roles.
+- Any job mentioning that their budget for the role is less than 12 LPA, Also if job role package is not given dont consider it
+  as redflag.
+instructions:
+- my last working day is 15th december 2026 and i'm serving notice period
+- I can relocate anywhere in India, right now i'm in Noida, India.
+- Report technology-specific experience accurately; distinguish professional experience, personal projects, and conceptual knowledge.
+- Target AI/agent engineering, software engineering, backend/distributed systems and DevOps/platform engineering roles across industries.
+  Prioritize cost, performance, security, networking and HLD/LLD; do not target inference engine engineering or domain-specific
+  roles by default.
+skills:
+  languages: [Python, Rust, JavaScript, JavaScript, SQL]
+  agent_harnesses: [Harness engineering (HLD/LLD), Tool orchestration, Subagent delegation, Context/memory management, Sandboxing,
+    OAuth, Deferred loading, MCP, LangGraph, DeepAgents, LangChain, FastMCP, ACE]
+  retrieval_and_ai: [Hybrid RAG, BM25, Semantic search, Reranking, OpenAI API, Anthropic API, Gemini API, Human-in-the-loop monitoring,
+    YOLO, Triplet loss]
+  system_design: [System design (HLD/LLD), Distributed systems, Microservices, Pub/Sub, Rate limiting, Concurrency, Thread-safe
+      processing, Caching, TTL-based cache eviction, Message brokers, Message queues, Dependency injection, Service-layer architecture,
+    SOLID, OOP, Asynchronous I/O, Multiprocessing, Resource optimization, Idempotency, Fault tolerance]
+  backend: [Node.js, Express.js, FastAPI, Flask, Celery, Pydantic, Prisma ORM, Zod, Multer, pandas]
+  databases: [PostgreSQL, MongoDB, Redis, Pinecone]
+  protocols_and_auth: [REST APIs, HTTP, WebSockets, Socket.io, OAuth, SSL, JWT, TCP/IP, TLS, RTSP, Reverse proxies, Tunneling]
+  cloud_and_devops: [AWS Bedrock AgentCore, AWS Lambda, Amazon EC2, Amazon S3, Amazon ECS, Amazon SQS, Docker, Kubernetes, Podman,
+    Jenkins, GitHub Actions, CI/CD, Observability, DevOps, Git, Linux, Cython, Distroless containers]
+  frontend_and_execution: [React, Monaco Editor, WebContainers, Sandboxing]
+  performance_engineering: [CPU and I/O concurrency, Batch processing, Parallel execution, Caching, Resource utilization, Container
+      image optimization, Cost optimization]
+  security_and_networking: [OAuth, JWT, TLS, Sandboxing, Container hardening, Reverse proxies, Network routing, TCP/IP]
+experience:
+- company: Tata Consultancy Services
+  role: Product Engineer
+  type: Full-time
+  dates: Nov 2025 - Present
+  location: Noida, India
+  project: Enterprise AI Platform (ADD Safety)
+  highlights:
+  - Built and deployed LangGraph/DeepAgents multi-agent workflows on AWS Bedrock AgentCore with task delegation and short-term
+    conversational memory.
+  - Optimized infrastructure HLD, reducing infrastructure costs by approximately 30%.
+  - Optimized AI agent execution workflows, improving performance by 40%.
+  - Improved top-k retrieval accuracy from ~60% to 95%+ using MCP, BM25, semantic search, and two-stage reranking ending in ACE
+    reranking.
+  - Improved medical-coding accuracy in the mapping tool by 60%.
+  - Achieved 80% task accuracy with ACE (Agentic Context Engineering), using Generator, Reflector, and Curator stages for domain
+    adaptation.
+  - Cut ACE adaptation time from 24 to 5-6 hours through parallelism; reduced batch execution runtime by 75% (8 to 2 hours) through
+    database/network concurrency and caching.
+  - Built a shared agent development library with reusable abstractions and components to standardize development across the team.
+  - Automated agent and MCP-server deployments with Jenkins CI/CD; built an AWS Lambda service to back up AgentCore conversational
+    memory.
+  - Optimized Docker image size using Cython compilation and distroless runtime images, reducing runtime attack surface.
+  verification_notes:
+  - 30% infrastructure cost reduction, 40% agent performance improvement and 60% mapping accuracy improvement are user-reported;
+    retain baseline, measurement window, metric definition and relative vs percentage-point change before interviews. Do not conflate
+    mapping accuracy with top-k retrieval or ACE task accuracy.
+  - Record Docker before/after sizes and build configuration. Distroless reduces runtime packages; Cython compilation is not a
+    security boundary. Kubernetes-only deployment is a personal project design, not an asserted TCS achievement.
+- company: Infigos Software Solutions Ltd
+  role: Backend Engineer
+  type: Full-time
+  dates: Jun 2025 - Nov 2025
+  location: Remote
+  project: US Government RFP Proposal Automation
+  highlights:
+  - Contributed FastAPI services and multi-agent workflows for a US client, drafting government RFP responses from labor-rate data,
+    competitor pricing, and historical project records.
+  - Integrated OpenAI/Anthropic APIs and Pinecone retrieval over past proposals; implemented Pydantic validation and service-layer
+    architecture in a modular backend with a small engineering team.
+- company: Infigos Software Solutions Ltd
+  role: Backend Engineer Intern
+  type: Internship
+  dates: Dec 2024 - May 2025
+  location: Remote
+  highlights:
+  - Designed asynchronous ML prediction workflows with FastAPI, Celery, and Redis; reduced model loading time by 60% with thread-safe
+    processing and TTL-based model caching.
+  - Built banking case-management CRUD APIs with Node.js/Express, PostgreSQL, and Prisma; added Zod validation, Multer uploads,
+    error handling, and health checks.
+  - Implemented concurrent pandas processing, MongoDB result storage, and Redis session management.
+  - Built TypeScript services and a custom Figma plugin to sync design tokens into a dashboard; reduced component payload size
+    with compact schemas and connected GitHub-triggered CI/CD.
+- company: LiveSitter
+  role: Software Developer Intern
+  type: Internship
+  dates: Feb 2024 - Jun 2024
+  location: Remote
+  highlights:
+  - Processed RTSP feeds from 500+ CCTV cameras using Python/Flask and Redis Pub/Sub.
+  - Built a Redis microservice for batch YOLO inference, reducing GPU costs by 40%; deployed on AWS EC2 with CI/CD.
+  - Added human-in-the-loop post-inference monitoring, reducing error rates by 30% in one month.
+projects:
+- name: Distributed File Storage System - Rust
+  dates: Planned
+  status: Planned; implementation and benchmarks pending
+  reference: https://github.com/anthdm/distributedfilesystemgo
+  highlights:
+  - Design a distributed file storage system in Rust with Tokio-based asynchronous TCP transport, peer discovery, message framing,
+    and content-addressable storage.
+  - Design bounded-memory streaming, backpressure, hash-based deduplication, replication and authenticated transport to optimize
+    throughput, storage costs and resource utilization.
+  - Benchmark maximum concurrent clients at a fixed latency/error-rate target, throughput, peak memory and cost per GiB against
+    a comparable baseline; report measured improvements only.
+- name: AI Agent Harness - Multi-Agent Orchestration
+  dates: Design in progress
+  status: Architecture/design discussed; implementation scope not verified
+  highlights:
+  - Design a modular agent harness with project/task-level orchestration, dynamic subagent delegation, persistent memory, context
+    construction/compaction, and deferred MCP tool loading.
+  - Design checkpointing, per-project execution locks, task queues and idempotent recovery, with isolated browser and tool sessions,
+    artifact versioning and rollback.
+  - Plan execution-level observability for token usage, tool calls, latency, errors and cost; enforce sandboxing and permission-aware
+    tool execution.
+- name: Kubernetes GitOps & Secure Platform Engineering
+  dates: Planned
+  status: Planned; deployment and testing pending
+  highlights:
+  - Design multi-AZ Kubernetes infrastructure with Terraform, stateless replicas, topology spread, autoscaling, load balancing
+    and health checks.
+  - Plan CI-only image builds, tests and scans with GitHub Actions/Jenkins; update Git manifests and deploy exclusively through
+    Argo CD reconciliation to Kubernetes, with Git-based rollback and drift detection.
+  - Plan Prometheus, Grafana, Loki and Alertmanager for metrics, logs and alerting; use RBAC, Pod Security Standards, default-deny
+    NetworkPolicies, TLS and Vault or External Secrets Operator for secret management.
+  - Validate node/AZ failure recovery, rollout behavior, resource utilization and cost under load; verify unauthorized traffic
+    and deployment access are blocked.
+- name: Public Store Trend Tracker
+  dates: Design in progress
+  status: Architecture/design discussed; implementation not verified
+  highlights:
+  - Design a YAML-configured public-store monitoring job using PostgreSQL with a tracked-account registry and change-event log;
+    separate scheduling from execution with a 15-minute CronJob.
+  - Design canonical snapshots and cryptographic hashes to persist only changes in post metadata and permitted aggregate follower/following
+    counts, retaining run timestamps and handling removed posts only after successful complete fetches.
+  - Plan idempotent writes, bounded retries, rate-limit handling and failure-aware reconciliation; use permitted API access and
+    avoid collecting unnecessary personal data.
+- name: MT5 - Algorithmic Trading & Backtesting Platform
+  dates: Jul 2026 - Present
+  highlights:
+  - Built a FastAPI/React platform for backtesting and live trading 25+ strategies on MetaTrader 5 XAUUSD data, with dependency
+    injection and WebSocket-streamed signals.
+  - Separated signal generation from exit simulation and parallelized parameter sweeps with ProcessPoolExecutor.
+  - Added walk-forward validation, Monte Carlo risk-of-ruin analysis, broker-position reconciliation, a kill switch, trailing stops,
+    and Telegram alerts.
+- name: Zerodha MCP
+  dates: Jul 2025 - Present
+  highlights:
+  - Built an MCP server/client integration exposing Zerodha APIs to LLM tools for natural-language stock/options orders and multi-leg
+    strategies, including straddles and strangles.
+- name: Repel
+  dates: Jul 2025 - Aug 2025
+  note: Confirm dates before use; old resume lists Aug-Sep 2025.
+  highlights:
+  - Built a Gemini-powered website generation app with Monaco Editor and in-browser code execution using WebContainers.
+- name: Draw
+  dates: May 2025 - Jul 2025
+  highlights:
+  - Built collaborative drawing with Pub/Sub messaging and WebSockets for bidirectional real-time updates across clients and sessions.
+- name: One-Shot Learning - FaceNet
+  dates: Jan 2024 - May 2024
+  highlights:
+  - Implemented Inception layers, point-wise convolutions, and triplet loss to generate face embeddings, minimizing intra-class
+    distance and maximizing inter-class separation.
+education:
+- qualification: B.Tech, Computer Science Engineering (AI & ML)
+  institution: University of Petroleum and Energy Studies, Dehradun
+  dates: Aug 2021 - Jul 2025
+- qualification: High School
+  institution: DAV Public School, Faridabad
+  dates: Apr 2019 - Apr 2021
+- qualification: Class X, CBSE
+  completion_year: 2019
+achievements: []
+target_roles: [AI Engineer, Software Engineer, Backend Engineer, DevOps Engineer]
+engineering_focus: [Cost and performance optimization, Security and networking, Software and backend system design (HLD/LLD), Agent
+    harness architecture (HLD/LLD)]
+architecture_knowledge:
+  distributed_systems: [Stateless replicas, Active-active multi-AZ deployments, Regional cluster isolation, Load balancing, Autoscaling,
+    State synchronization, Distributed task queues, Locking and idempotency, P2P networking, Content-addressable storage, Merkle
+      trees]
+  kubernetes: [Multi-AZ clusters vs multi-region clusters, Topology spread constraints, Pod scheduling, Services and ingress, Horizontal
+      scaling, Failure domain isolation, Health checks, Resource requests and limits]
+  platform_engineering: [Terraform (IaC; learning/project scope), Argo CD (GitOps; planned implementation), 'Prometheus, Grafana,
+      Loki and Alertmanager (planned implementation)', 'RBAC, NetworkPolicies and Pod Security Standards', Vault / External Secrets
+      Operator (planned implementation)]
+  agent_harnesses: [Project/task state machines, Checkpoints and persistent stores, Cross-thread memory, Context compaction, Deferred
+      tool loading, Per-project execution locks, Queue-based task coordination, Browser session isolation, Artifact versioning
+      and rollback, 'Token, latency and cost tracing']
+  infrastructure: [Cloudflare Tunnel, Nginx reverse proxy, Tailscale, Self-hosted CI runners, WebSockets and job-to-connection
+      routing, Redis Pub/Sub]

@@ -1,0 +1,141 @@
+{
+  "name": "Eklavya Gupta",
+  "headline": "AI Engineer | Agent Harness Engineering & System Design",
+  "contact": {
+    "email": "egmm0120@gmail.com",
+    "phone": "+91-8287400178",
+    "linkedin": "linkedin.com/in/eklavya-gupta-05668921b",
+    "github": "github.com/eklavya-eg",
+    "website": "eklavya.site"
+  },
+  "summary": "Product Engineer with experience building agent harnesses, retrieval pipelines and concurrent backend services. Focused on HLD/LLD, context and memory management, secure tool execution, observability and cost/performance optimization across AI systems.",
+  "skills": [
+    {
+      "label": "Agent Harnesses",
+      "items": [
+        "LangGraph",
+        "DeepAgents",
+        "MCP",
+        "Tool orchestration",
+        "Context/memory management",
+        "Sandboxing",
+        "Deferred loading",
+        "Hybrid RAG",
+        "ACE",
+        "Subagent delegation",
+        "BM25",
+        "Semantic search",
+        "Reranking"
+      ]
+    },
+    {
+      "label": "Systems & Backend",
+      "items": [
+        "System design (HLD/LLD)",
+        "Distributed systems",
+        "Concurrency",
+        "Caching",
+        "Security",
+        "Networking",
+        "FastAPI",
+        "Redis",
+        "PostgreSQL",
+        "Celery",
+        "OAuth",
+        "Asynchronous I/O",
+        "Pydantic"
+      ]
+    },
+    {
+      "label": "Cloud & Delivery",
+      "items": [
+        "AWS (AgentCore, Lambda, EC2, S3, ECS)",
+        "Docker",
+        "Kubernetes",
+        "Jenkins",
+        "CI/CD",
+        "Terraform (learning/project)",
+        "Observability"
+      ]
+    },
+    {
+      "label": "Languages",
+      "items": [
+        "Python",
+        "Rust (learning/project)",
+        "JavaScript",
+        "SQL"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Product Engineer",
+      "company": "Tata Consultancy Services",
+      "dates": "Nov 2025 - Present",
+      "location": "Noida, India",
+      "client_or_project": "Enterprise AI Platform (ADD Safety)",
+      "bullets": [
+        "Built and deployed LangGraph/DeepAgents multi-agent workflows on AWS Bedrock AgentCore, with task delegation and short-term conversational memory across sessions.",
+        "Optimized infrastructure HLD, reducing costs by ~30%; improved AI agent execution performance by 40%.",
+        "Engineered an MCP-served retrieval pipeline combining BM25, semantic search and two-stage reranking with ACE, improving top-k retrieval from ~60% to 95%+; improved mapping-tool coding accuracy by 60%.",
+        "Achieved 80% task accuracy with ACE (Agentic Context Engineering) using Generator, Reflector and Curator stages; reduced adaptation time from 24 to 5-6 hours through parallel execution.",
+        "Reduced batch execution runtime by 75% (8 to 2 hours) through database and network concurrency, parallel processing and result caching.",
+        "Built a centralized agent development library with reusable abstractions, shared utilities and standardized execution components across the team.",
+        "Automated agent and MCP-server deployments with Jenkins CI/CD; built an AWS Lambda snapshot service to back up conversational memory on AWS AgentCore.",
+        "Optimized Docker image size using Cython compilation and distroless runtime images, reducing runtime dependencies and attack surface."
+      ]
+    },
+    {
+      "role": "Backend Engineer (Intern to Full-time)",
+      "company": "Infigos Software Solutions Ltd",
+      "dates": "Dec 2024 - Nov 2025",
+      "location": "Remote",
+      "client_or_project": "US Government RFP Proposal Automation",
+      "bullets": [
+        "Contributed modular FastAPI services and multi-agent RFP workflows for a US client, integrating OpenAI/Anthropic APIs and Pinecone retrieval with Pydantic validation and service-layer boundaries.",
+        "Designed asynchronous prediction workflows with FastAPI, Celery and Redis, reducing model loading time by 60% through thread-safe processing and TTL-based model caching. Implemented concurrent pandas processing and MongoDB result storage."
+      ]
+    },
+    {
+      "role": "Software Developer Intern",
+      "company": "LiveSitter",
+      "dates": "Feb 2024 - Jun 2024",
+      "location": "Remote",
+      "bullets": [
+        "Processed RTSP feeds from 500+ CCTV cameras with Python/Flask and Redis Pub/Sub; reduced GPU costs by 40% via batch YOLO processing, deployed on AWS EC2 with CI/CD.",
+        "Added human-in-the-loop monitoring after model inference, reducing error rates by 30% within one month."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "AI Agent Harness - Multi-Agent Orchestration",
+      "dates": "Design in progress",
+      "bullets": [
+        "Designing project/task orchestration, dynamic subagents, persistent memory and context compaction; planning deferred MCP loading, sandboxing, checkpointing, execution locks and cost/latency tracing."
+      ]
+    },
+    {
+      "name": "Zerodha MCP",
+      "dates": "Jul 2025 - Present",
+      "bullets": [
+        "Built an MCP server/client integration exposing Zerodha APIs to LLM tools for natural-language stock/options orders and multi-leg strategies, including straddles and strangles."
+      ]
+    },
+    {
+      "name": "Distributed File Storage System - Rust",
+      "dates": "Planned",
+      "bullets": [
+        "Designing Rust/Tokio storage with asynchronous P2P TCP transport, peer discovery, content-addressable storage, hash-based deduplication and bounded-memory streaming; planning backpressure, replication and concurrency benchmarks."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "B.Tech Computer Science Engineering (Spl - AIML)",
+      "dates": "Aug 2021 - Jul 2025",
+      "institution": "University of Petroleum and Energy Studies, Dehradun"
+    }
+  ]
+}

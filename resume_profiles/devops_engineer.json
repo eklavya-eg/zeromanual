@@ -1,0 +1,140 @@
+{
+  "name": "Eklavya Gupta",
+  "headline": "DevOps Engineer | Cloud Infrastructure, Security & System Design",
+  "contact": {
+    "email": "egmm0120@gmail.com",
+    "phone": "+91-8287400178",
+    "linkedin": "linkedin.com/in/eklavya-gupta-05668921b",
+    "github": "github.com/eklavya-eg",
+    "website": "eklavya.site"
+  },
+  "summary": "Product Engineer with experience in cloud deployments, CI/CD, infrastructure HLD/LLD and container optimization for backend services and AI workloads. Focused on secure networking, automated delivery, observability and cost-efficient distributed systems.",
+  "skills": [
+    {
+      "label": "Cloud & Platform",
+      "items": [
+        "AWS (AgentCore, Lambda, EC2, S3, ECS)",
+        "Docker",
+        "Kubernetes",
+        "Jenkins",
+        "CI/CD",
+        "GitHub Actions",
+        "Linux",
+        "Terraform (learning/project)",
+        "GitOps (design)",
+        "Observability",
+        "Git"
+      ]
+    },
+    {
+      "label": "Systems & Networking",
+      "items": [
+        "System design (HLD/LLD)",
+        "Distributed systems",
+        "Concurrency",
+        "Caching",
+        "Security",
+        "Networking",
+        "TCP/IP",
+        "TLS",
+        "Reverse proxies",
+        "Load balancing",
+        "Multi-AZ architecture",
+        "Resource optimization"
+      ]
+    },
+    {
+      "label": "Delivery & Backend",
+      "items": [
+        "Container hardening",
+        "Distroless images",
+        "Cython",
+        "FastAPI",
+        "Redis",
+        "Celery",
+        "MCP",
+        "Agent harness design (HLD/LLD)",
+        "OAuth"
+      ]
+    },
+    {
+      "label": "Languages",
+      "items": [
+        "Python",
+        "Rust (learning/project)",
+        "JavaScript",
+        "SQL"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Product Engineer",
+      "company": "Tata Consultancy Services",
+      "dates": "Nov 2025 - Present",
+      "location": "Noida, India",
+      "client_or_project": "Enterprise AI Platform (ADD Safety)",
+      "bullets": [
+        "Optimized infrastructure HLD, reducing costs by ~30%; improved AI agent execution performance by 40%.",
+        "Optimized Docker image size using Cython compilation and distroless runtime images, reducing runtime dependencies and attack surface.",
+        "Automated agent and MCP-server deployments with Jenkins CI/CD; built an AWS Lambda snapshot service to back up conversational memory on AWS AgentCore.",
+        "Reduced batch execution runtime by 75% (8 to 2 hours) through database and network concurrency, parallel processing and result caching.",
+        "Improved top-k retrieval from ~60% to 95%+ through hybrid search and reranking; reduced ACE adaptation time from 24 to 5-6 hours through parallel execution.",
+        "Built a centralized agent development library with reusable abstractions, shared utilities and standardized execution components across the team.",
+        "Built and deployed LangGraph/DeepAgents multi-agent workflows on AWS Bedrock AgentCore, with task delegation and short-term conversational memory across sessions."
+      ]
+    },
+    {
+      "role": "Backend Engineer (Intern to Full-time)",
+      "company": "Infigos Software Solutions Ltd",
+      "dates": "Dec 2024 - Nov 2025",
+      "location": "Remote",
+      "client_or_project": "US Government RFP Proposal Automation",
+      "bullets": [
+        "Designed asynchronous prediction workflows with FastAPI, Celery and Redis, reducing model loading time by 60% through thread-safe processing and TTL-based model caching.",
+        "Built TypeScript services and a custom Figma plugin to sync design tokens, reducing component payload size through compact schemas and integrating GitHub-triggered CI/CD.",
+        "Built banking case-management APIs with Node.js/Express, PostgreSQL and Prisma; implemented Zod schema validation, file uploads with Multer, error handling and health checks."
+      ]
+    },
+    {
+      "role": "Software Developer Intern",
+      "company": "LiveSitter",
+      "dates": "Feb 2024 - Jun 2024",
+      "location": "Remote",
+      "bullets": [
+        "Processed RTSP feeds from 500+ CCTV cameras with Python/Flask and Redis Pub/Sub; reduced GPU costs by 40% via batch YOLO processing, deployed on AWS EC2 with CI/CD.",
+        "Added human-in-the-loop monitoring after model inference, reducing error rates by 30% within one month."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Kubernetes GitOps & Secure Platform Engineering",
+      "dates": "Planned",
+      "bullets": [
+        "Designing multi-AZ Kubernetes with Terraform, autoscaling and topology spread; planning CI-only image builds, tests and scans, Argo CD GitOps deployments and rollback. Planned Prometheus/Grafana/Loki/Alertmanager observability, RBAC, NetworkPolicies and external secret injection."
+      ]
+    },
+    {
+      "name": "AI Agent Harness - Multi-Agent Orchestration",
+      "dates": "Design in progress",
+      "bullets": [
+        "Designing project/task orchestration, dynamic subagents, persistent memory and context compaction; planning deferred MCP loading, sandboxing, checkpointing, execution locks and cost/latency tracing."
+      ]
+    },
+    {
+      "name": "Distributed File Storage System - Rust",
+      "dates": "Planned",
+      "bullets": [
+        "Designing Rust/Tokio storage with asynchronous P2P TCP transport, peer discovery, content-addressable storage, hash-based deduplication and bounded-memory streaming; planning backpressure, replication and concurrency benchmarks."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "B.Tech Computer Science Engineering (Spl - AIML)",
+      "dates": "Aug 2021 - Jul 2025",
+      "institution": "University of Petroleum and Energy Studies, Dehradun"
+    }
+  ]
+}
