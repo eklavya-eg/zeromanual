@@ -1,0 +1,1 @@
+Open the Naukri job URL below, verify the job title and company, and return the complete job description as plain text. Expand the description if needed and include responsibilities, requirements, and the Key Skills section. Do not click Apply or submit anything. Leave the job page open for the next instruction in this browser session.

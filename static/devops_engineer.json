@@ -20,7 +20,7 @@
         "CI/CD",
         "GitHub Actions",
         "Linux",
-        "Terraform (learning/project)",
+        "Terraform",
         "GitOps (design)",
         "Observability",
         "Git"
@@ -61,7 +61,7 @@
       "label": "Languages",
       "items": [
         "Python",
-        "Rust (learning/project)",
+        "Rust",
         "JavaScript",
         "SQL"
       ]

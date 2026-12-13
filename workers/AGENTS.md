@@ -11,9 +11,9 @@ entrypoints and shared infrastructure. Currently the concrete implementation is
 additional worker types already exist.
 
 The application worker claims a job identity, loads the candidate profile and
-resume, fetches the job description through Browser Agent, checks eligibility
-and tailors the resume with an LLM, renders a PDF, and applies using the same
-browser session. Duplicate or red-flag jobs are skipped. The browser is closed
+category PDF, fetches the job description through Browser Agent, checks red-flag
+eligibility with an LLM, and applies using the same browser session. Platform
+prompts are file-backed; resume tailoring and rendering are not part of this worker. Duplicate or red-flag jobs are skipped. The browser is closed
 when processing finishes, while resume artifacts remain available.
 
 ## Code map
@@ -29,8 +29,11 @@ when processing finishes, while resume artifacts remain available.
 - [workers/settings.py](workers/settings.py), [workers/schemas.py](workers/schemas.py),
   [workers/retry.py](workers/retry.py), and [workers/llm.py](workers/llm.py):
   configuration, payload/result contracts, retry, and LLM helpers.
-- [static](static/): local candidate inputs; [output](output/): generated
-  per-execution resume artifacts; [tests](tests/): worker behavior tests.
+- [../static](../static/): shared profile YAML and five category PDFs in
+  [../static/resume_pdf](../static/resume_pdf/).
+- [workers/prompts/job_application](workers/prompts/job_application/): platform
+  prompt directories with description and application instructions; unregistered
+  platforms use `default/`. [tests](tests/): worker behavior tests.
 
 ## Commands
 
@@ -49,8 +52,8 @@ uv run celery -A workers.celery_app:celery_app worker --loglevel=INFO --pool=sol
 ```
 
 The queue argument must match `WORKER_QUEUE` if changed. Runtime dependencies
-include PostgreSQL, Redis, Browser Agent, LLM credentials, and a browser usable
-by the [resume renderer](../resume-template-engine/AGENTS.md).
+include PostgreSQL, Redis, Browser Agent, and LLM credentials for profiles with
+redflags. Both services must be able to access the selected absolute PDF path.
 
 ## Change boundaries
 
@@ -62,7 +65,8 @@ by the [resume renderer](../resume-template-engine/AGENTS.md).
   or skipped claim is not automatically eligible for replay.
 - Keep skipped runs distinct from success and failure. Logs are buffered during
   work and flushed with final state; registration is not a live heartbeat.
-- Never invent candidate facts. Keep resume artifacts isolated by run and resume
-  UUID, and authorize only the current PDF through `available_file_paths`.
+- Never invent candidate facts. Select an existing category PDF without modifying
+  it, and authorize only that PDF through `available_file_paths`. Keep browser
+  sessions and selection UUIDs isolated per execution.
 - Preserve the shared browser session between retrieval and application, plus
   final cleanup. Avoid retries that can submit the same application twice.

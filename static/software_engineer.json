@@ -1,6 +1,6 @@
 {
   "name": "Eklavya Gupta",
-  "headline": "Backend Engineer | Distributed Systems & Performance Engineering",
+  "headline": "Software Engineer | System Design & Distributed Systems",
   "contact": {
     "email": "egmm0120@gmail.com",
     "phone": "+91-8287400178",
@@ -8,10 +8,10 @@
     "github": "github.com/eklavya-eg",
     "website": "eklavya.site"
   },
-  "summary": "Product Engineer with experience building scalable APIs, asynchronous services, agent harnesses and distributed workflows. Focused on HLD/LLD, database and network concurrency, caching, secure services and infrastructure cost optimization.",
+  "summary": "Product Engineer with experience designing modular software, agent harnesses and concurrent distributed services. Focused on requirement-aware HLD/LLD, reusable abstractions, secure networking and resource-efficient execution through concurrency, caching and infrastructure optimization.",
   "skills": [
     {
-      "label": "Systems & Backend",
+      "label": "Systems Engineering",
       "items": [
         "System design (HLD/LLD)",
         "Distributed systems",
@@ -19,30 +19,29 @@
         "Caching",
         "Security",
         "Networking",
-        "Microservices",
-        "Message queues",
-        "Pub/Sub",
-        "Rate limiting",
-        "WebSockets",
-        "OAuth",
+        "SOLID",
+        "OOP",
+        "Dependency injection",
         "Asynchronous I/O",
+        "TCP/IP",
+        "Pub/Sub",
+        "Multiprocessing",
         "REST APIs"
       ]
     },
     {
-      "label": "Backend & Data",
+      "label": "Backend & AI",
       "items": [
         "FastAPI",
-        "Celery",
         "PostgreSQL",
         "Redis",
-        "MongoDB",
-        "Pydantic",
-        "Node.js",
-        "Prisma",
+        "Celery",
+        "WebSockets",
         "MCP",
+        "LangGraph",
         "Agent harness design (HLD/LLD)",
-        "TTL-based caching"
+        "Node.js",
+        "OAuth"
       ]
     },
     {
@@ -53,7 +52,7 @@
         "Kubernetes",
         "Jenkins",
         "CI/CD",
-        "Terraform (learning/project)",
+        "Terraform",
         "Observability"
       ]
     },
@@ -61,7 +60,7 @@
       "label": "Languages",
       "items": [
         "Python",
-        "Rust (learning/project)",
+        "Rust",
         "JavaScript",
         "SQL"
       ]
@@ -75,11 +74,11 @@
       "location": "Noida, India",
       "client_or_project": "Enterprise AI Platform (ADD Safety)",
       "bullets": [
-        "Reduced batch execution runtime by 75% (8 to 2 hours) through database and network concurrency, parallel processing and result caching.",
         "Optimized infrastructure HLD, reducing costs by ~30%; improved AI agent execution performance by 40%.",
+        "Reduced batch execution runtime by 75% (8 to 2 hours) through database and network concurrency, parallel processing and result caching.",
+        "Built a centralized agent development library with reusable abstractions, shared utilities and standardized execution components across the team.",
         "Built and deployed LangGraph/DeepAgents multi-agent workflows on AWS Bedrock AgentCore, with task delegation and short-term conversational memory across sessions.",
         "Engineered an MCP-served retrieval pipeline combining BM25, semantic search and two-stage reranking with ACE, improving top-k retrieval from ~60% to 95%+; improved mapping-tool coding accuracy by 60%.",
-        "Built a centralized agent development library with reusable abstractions, shared utilities and standardized execution components across the team.",
         "Optimized Docker image size using Cython compilation and distroless runtime images, reducing runtime dependencies and attack surface.",
         "Automated agent and MCP-server deployments with Jenkins CI/CD; built an AWS Lambda snapshot service to back up conversational memory on AWS AgentCore."
       ]
@@ -91,7 +90,7 @@
       "location": "Remote",
       "client_or_project": "US Government RFP Proposal Automation",
       "bullets": [
-        "Designed asynchronous prediction workflows with FastAPI, Celery and Redis, reducing model loading time by 60% through thread-safe processing and TTL-based model caching. Implemented concurrent pandas processing and MongoDB result storage.",
+        "Designed asynchronous prediction workflows with FastAPI, Celery and Redis, reducing model loading time by 60% through thread-safe processing and TTL-based model caching.",
         "Built banking case-management APIs with Node.js/Express, PostgreSQL and Prisma; implemented Zod schema validation, file uploads with Multer, error handling and health checks.",
         "Contributed modular FastAPI services and multi-agent RFP workflows for a US client, integrating OpenAI/Anthropic APIs and Pinecone retrieval with Pydantic validation and service-layer boundaries."
       ]
@@ -123,10 +122,10 @@
       ]
     },
     {
-      "name": "Public Store Trend Tracker",
+      "name": "AI Agent Harness - Multi-Agent Orchestration",
       "dates": "Design in progress",
       "bullets": [
-        "Designing YAML-configured 15-minute CronJobs with PostgreSQL account registry and event logs; planning snapshot hashing, change-only persistence, run timestamps, deletion reconciliation and idempotent writes."
+        "Designing project/task orchestration, dynamic subagents, persistent memory and context compaction; planning deferred MCP loading, sandboxing, checkpointing, execution locks and cost/latency tracing."
       ]
     }
   ],

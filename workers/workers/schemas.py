@@ -69,6 +69,11 @@ class ResumeTailoringResult(StrictModel):
         return self
 
 
+class JobEligibilityResult(StrictModel):
+    is_redflag: bool
+    reason: str = Field(min_length=1)
+
+
 class JobApplicationResult(StrictModel):
     task_run_id: str
     status: Literal["succeeded", "skipped"]

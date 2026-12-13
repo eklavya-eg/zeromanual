@@ -1,0 +1,157 @@
+{
+  "name": "Eklavya Gupta",
+  "headline": "Software Engineer | Backend, AI Systems & Cloud Infrastructure",
+  "contact": {
+    "email": "egmm0120@gmail.com",
+    "phone": "+91-8287400178",
+    "linkedin": "linkedin.com/in/eklavya-gupta-05668921b",
+    "github": "github.com/eklavya-eg",
+    "website": "eklavya.site"
+  },
+  "summary": "Product Engineer with hands-on experience building agent harnesses, scalable backend services and cloud deployments. Focused on requirement-aware HLD/LLD, distributed systems, security, networking, and cost and performance optimization.",
+  "skills": [
+    {
+      "label": "Languages",
+      "items": [
+        "Python",
+        "Rust",
+        "TypeScript",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "label": "Systems & Backend",
+      "items": [
+        "System design (HLD/LLD)",
+        "Distributed systems",
+        "Microservices",
+        "Concurrency",
+        "Caching",
+        "Pub/Sub",
+        "REST APIs",
+        "WebSockets",
+        "FastAPI",
+        "Celery",
+        "PostgreSQL",
+        "Redis",
+        "Dependency injection",
+        "OAuth",
+        "TCP/IP",
+        "TLS",
+        "Rate limiting",
+        "Node.js",
+        "MongoDB",
+        "SOLID",
+        "Asynchronous I/O"
+      ]
+    },
+    {
+      "label": "AI Systems",
+      "items": [
+        "Agent harness engineering",
+        "LangGraph",
+        "DeepAgents",
+        "MCP",
+        "Context/memory management",
+        "Tool orchestration",
+        "Sandboxing",
+        "Deferred loading",
+        "Hybrid RAG",
+        "ACE"
+      ]
+    },
+    {
+      "label": "Cloud & DevOps",
+      "items": [
+        "AWS (AgentCore, Lambda, EC2, S3, ECS)",
+        "Docker",
+        "Kubernetes",
+        "Jenkins",
+        "CI/CD",
+        "GitHub Actions",
+        "Linux",
+        "Terraform",
+        "Observability",
+        "Container hardening"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Product Engineer",
+      "company": "Tata Consultancy Services",
+      "dates": "Nov 2025 - Present",
+      "location": "Noida, India",
+      "client_or_project": "Enterprise AI Platform (ADD Safety)",
+      "bullets": [
+        "Optimized infrastructure HLD, reducing infrastructure costs by ~30%; improved AI agent execution performance by 40%.",
+        "Built and deployed LangGraph/DeepAgents multi-agent workflows on AWS Bedrock AgentCore with task delegation and short-term conversational memory.",
+        "Reduced batch execution runtime by 75% (8 to 2 hours) through database/network concurrency and result caching; cut ACE adaptation time from 24 to 5-6 hours through parallelism.",
+        "Engineered MCP-served hybrid retrieval with BM25, semantic search and two-stage reranking; improved top-k retrieval from ~60% to 95%+ and mapping-tool coding accuracy by 60%.",
+        "Built a centralized agent development library with reusable abstractions and standardized execution components; achieved 80% task accuracy using ACE context adaptation.",
+        "Automated agent and MCP-server deployments with Jenkins CI/CD; built an AWS Lambda service for AgentCore memory backups.",
+        "Optimized Docker image size using Cython compilation and distroless runtime images to reduce runtime dependencies and attack surface."
+      ]
+    },
+    {
+      "role": "Backend Engineer (Intern to Full-time)",
+      "company": "Infigos Software Solutions Ltd",
+      "dates": "Dec 2024 - Nov 2025",
+      "location": "Remote",
+      "client_or_project": "US Government RFP Proposal Automation",
+      "bullets": [
+        "Contributed modular FastAPI services and multi-agent RFP workflows, integrating OpenAI/Anthropic APIs and Pinecone retrieval with Pydantic validation and service-layer architecture.",
+        "Designed asynchronous FastAPI/Celery/Redis prediction workflows; reduced model loading time by 60% through thread-safe processing and TTL-based caching.",
+        "Built banking APIs with Node.js/Express, PostgreSQL and Prisma; added schema validation, file uploads, error handling and health checks."
+      ]
+    },
+    {
+      "role": "Software Developer Intern",
+      "company": "LiveSitter",
+      "dates": "Feb 2024 - Jun 2024",
+      "location": "Remote",
+      "bullets": [
+        "Processed RTSP feeds from 500+ CCTV cameras with Python/Flask and Redis Pub/Sub; reduced GPU costs by 40% via batch YOLO processing, deployed on AWS EC2 with CI/CD.",
+        "Added human-in-the-loop monitoring after model inference, reducing error rates by 30% within one month."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "MT5 - Algorithmic Trading & Backtesting Platform",
+      "dates": "Jul 2026 - Present",
+      "bullets": [
+        "Built a FastAPI platform for 25+ strategies with WebSocket signals and dependency injection; separated signal generation from exit simulation, parallelized parameter sweeps using ProcessPoolExecutor and added broker-position reconciliation."
+      ]
+    },
+    {
+      "name": "AI Agent Harness - Multi-Agent Orchestration",
+      "dates": "Design in progress",
+      "bullets": [
+        "Designing dynamic subagent delegation, persistent memory, context compaction, deferred MCP loading, sandboxing, checkpointing, execution locks and cost/latency observability."
+      ]
+    },
+    {
+      "name": "Distributed File Storage System - Rust",
+      "dates": "Planned",
+      "bullets": [
+        "Designing Rust/Tokio P2P networking, content-addressable storage, bounded-memory streaming, backpressure and replication for resource-efficient concurrent workloads."
+      ]
+    },
+    {
+      "name": "Kubernetes GitOps & Secure Platform Engineering",
+      "dates": "Planned",
+      "bullets": [
+        "Designing multi-AZ Kubernetes infrastructure with Terraform, CI-only builds and GitOps deployments through Argo CD; planning Prometheus/Grafana/Loki observability, RBAC, NetworkPolicies and external secret injection."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "B.Tech Computer Science Engineering (Spl - AIML)",
+      "dates": "Aug 2021 - Jul 2025",
+      "institution": "University of Petroleum and Energy Studies, Dehradun"
+    }
+  ]
+}

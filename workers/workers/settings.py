@@ -5,6 +5,12 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 BASE_DIR = Path(__file__).resolve().parents[1]
+REPO_DIR = BASE_DIR.parent
+STATIC_DIR = REPO_DIR / "static"
+
+ResumeCategory = Literal[
+    "general resume", "software engineer", "ai engineer", "devops engineer", "backend engineer"
+]
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -24,22 +30,20 @@ class JobApplicationPayload(BaseModel):
     location: list[str] = Field(default_factory=list)
     score: int = Field(default=0, ge=0, le=100)
     platform: str = Field(default="NA", min_length=1, max_length=160)
+    resume_category: ResumeCategory | None = None
     retry: RetryPolicy = Field(default_factory=RetryPolicy)
     profile_path: str | None = None
     resume_path: str | None = None
     max_browser_steps: int = Field(default=100, ge=1, le=500)
 
-    # "job_url": str(job.job_url),
-    # "job_title": job.job_title,
-    # "company_name": job.company_name,
-    # "package": job.pay_max or "NA",
-    # "experience": job.experience_min or "NA",
-    # "location": job.location or [],
-    # "score": job.score if isinstance(job, ScoredJobData) else 0,
-    # "platform": "Naukri",
-    # "retry": self.config.retry.model_dump(),
-    # "max_browser_steps": self.config.max_browser_steps,
-    
+    @field_validator("package", "experience", mode="before")
+    @classmethod
+    def normalize_numeric_metadata(cls, value: Any) -> Any:
+        # Crawlers publish numeric pay/experience; preserve zero as a valid value.
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return str(value)
+        return "NA" if value is None else value
+
     @field_validator("job_title", "company_name", mode="before")
     @classmethod
     def strip_job_metadata(cls, value: Any) -> Any:
@@ -65,15 +69,14 @@ class Settings(BaseModel):
     worker_name: str
     worker_queue: str
     profile_path: Path
-    resume_path: Path
-    output_dir: Path
+    resume_pdf_dir: Path = STATIC_DIR / "resume_pdf"
     llm_provider: Literal["openai", "openrouter"]
     llm_model: str
 
 
 def _resolve(path: str) -> Path:
     value = Path(path)
-    return value if value.is_absolute() else BASE_DIR / value
+    return value if value.is_absolute() else REPO_DIR / value
 
 
 def load_settings() -> Settings:
@@ -93,8 +96,7 @@ def load_settings() -> Settings:
         worker_name=os.getenv("WORKER_NAME", "job-application-worker"),
         worker_queue=os.getenv("WORKER_QUEUE", "job-applications"),
         profile_path=_resolve(os.getenv("PROFILE_DATA_PATH", "static/profile.yaml")),
-        resume_path=_resolve(os.getenv("RESUME_DATA_PATH", "static/resume.json")),
-        output_dir=_resolve(os.getenv("WORKER_OUTPUT_DIR", "output")),
+        resume_pdf_dir=_resolve(os.getenv("RESUME_PDF_DIR", "static/resume_pdf")),
         llm_provider=provider,
         llm_model=model,
     )

@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -7,8 +6,8 @@ import pytest
 
 from workers.handlers.job_application import JobApplicationWorker, StepFailedError
 from workers.retry import RetryExhaustedError
-from workers.schemas import Resume, ResumeTailoringResult
-from test_job_application import FakeObservability, JOB_DESCRIPTION, mock_browser_http, payload, settings
+from workers.schemas import JobEligibilityResult
+from test_job_application import FakeObservability, JOB_DESCRIPTION, mock_browser_http, payload, settings, prepare_inputs
 
 
 @pytest.mark.parametrize("agent_url", ["http://browser-agent/invoke", "http://browser-agent/browser/invoke"])
@@ -63,16 +62,12 @@ def test_close_browser_session_reports_unsuccessful_cleanup(monkeypatch, tmp_pat
 @pytest.mark.parametrize("redflag", [False, True])
 @pytest.mark.parametrize("cleanup_fails", [False, True])
 def test_run_closes_browser_on_success_or_skip_without_losing_outcome(monkeypatch, tmp_path, redflag, cleanup_fails):
-    original = Resume(name="Candidate")
+    prepare_inputs(tmp_path)
     observability = FakeObservability()
     worker = JobApplicationWorker(settings(tmp_path), observability, llm=SimpleNamespace(
-        generate=lambda **kwargs: ResumeTailoringResult(
-            is_redflag=redflag, update_required=False, reason="Decision", resume=None if redflag else original,
-        )
+        generate=lambda **kwargs: JobEligibilityResult(is_redflag=redflag, reason="Decision")
     ))
-    monkeypatch.setattr(worker, "load_profile", lambda path: {})
-    monkeypatch.setattr(worker, "load_resume", lambda path: original)
-    monkeypatch.setattr(worker, "render_resume", lambda *args: Path(tmp_path / "resume.pdf"))
+    monkeypatch.setattr(worker, "load_profile", lambda path: {"redflags": ["Excluded roles"]})
     requests = []
 
     def handler(request):
@@ -96,16 +91,16 @@ def test_run_closes_browser_on_success_or_skip_without_losing_outcome(monkeypatc
 
 
 def test_cleanup_failure_does_not_mask_original_step_failure(monkeypatch, tmp_path):
+    prepare_inputs(tmp_path)
     worker = JobApplicationWorker(settings(tmp_path), FakeObservability())
-    monkeypatch.setattr(worker, "load_profile", lambda path: {})
-    monkeypatch.setattr(worker, "load_resume", lambda path: Resume(name="Candidate"))
+    monkeypatch.setattr(worker, "load_profile", lambda path: {"redflags": ["Excluded roles"]})
     original_error = RuntimeError("LLM failed")
     monkeypatch.setattr(worker, "fetch_job_description", lambda *args: JOB_DESCRIPTION)
 
-    def fail_tailoring(**kwargs):
+    def fail_eligibility(**kwargs):
         raise original_error
 
-    monkeypatch.setattr(worker, "tailor_resume", fail_tailoring)
+    monkeypatch.setattr(worker, "check_eligibility", fail_eligibility)
     calls = []
 
     def handler(request):
@@ -115,7 +110,7 @@ def test_cleanup_failure_does_not_mask_original_step_failure(monkeypatch, tmp_pa
     mock_browser_http(monkeypatch, handler)
     with pytest.raises(StepFailedError) as exc:
         worker.run(payload(), "run-1")
-    assert exc.value.step == "tailor_resume"
+    assert exc.value.step == "check_eligibility"
     assert exc.value.cause is original_error
     assert len(calls) == 1
     assert calls[0].method == "DELETE"

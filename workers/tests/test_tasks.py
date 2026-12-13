@@ -53,7 +53,7 @@ def test_duplicate_is_skipped_without_constructing_worker(monkeypatch):
 
 
 def test_task_forwards_all_job_metadata_to_observability_and_ledger(monkeypatch):
-    data = {**setup(monkeypatch, claim=False), 'package': 'INR 12–18 LPA', 'platform': 'Naukri'}
+    data = {**setup(monkeypatch, claim=False), 'resume_category': 'ai engineer', 'package': 'INR 12–18 LPA', 'platform': 'Naukri'}
     claims = []
 
     def claim(url, run_id, **kwargs):
@@ -64,7 +64,7 @@ def test_task_forwards_all_job_metadata_to_observability_and_ledger(monkeypatch)
     assert call_task(data)['status'] == 'skipped'
     saved = FakeObservability.instances[-1].started['payload']
     expected = JobApplicationPayload.model_validate(data).model_dump(mode='json')
-    for field in ['company_name', 'job_title', 'job_url', 'package', 'platform']:
+    for field in ['company_name', 'job_title', 'job_url', 'package', 'platform', 'resume_category']:
         assert saved[field] == claims[0][field]
         assert saved[field] == expected[field]
 

@@ -1,0 +1,1 @@
+Get-ChildItem static\*.json | ForEach-Object { .\workers\.venv\Scripts\resume-render.exe $_.FullName --output "static\resume_pdf\$($_.BaseName).pdf" --html "resume-template-engine\output\$($_.BaseName).html" }

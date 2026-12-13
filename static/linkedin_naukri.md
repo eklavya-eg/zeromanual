@@ -82,7 +82,7 @@ Jul 2026 - Present
 - Added walk-forward validation, Monte Carlo risk-of-ruin analysis, broker-position reconciliation, a kill switch, trailing stops, and Telegram alerts.
 
 ### Zerodha MCP
-Jul 2025 - Present
+Jul 2025 - Aug 2025
 
 - Built an MCP server/client integration exposing Zerodha APIs to LLM tools for natural-language stock/options orders and multi-leg strategies, including straddles and strangles.
 

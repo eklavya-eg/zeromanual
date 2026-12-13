@@ -17,11 +17,23 @@ function Write-Step {
 
 # --- PID persistence ---------------------------------------------------------
 function Load-Pids {
+    $table = @{}
     if (Test-Path -LiteralPath $PidFile) {
-        try { return (Get-Content -Raw -LiteralPath $PidFile | ConvertFrom-Json) }
-        catch { return @{} }
+        try {
+            $parsed = Get-Content -Raw -LiteralPath $PidFile | ConvertFrom-Json
+            if ($parsed -is [hashtable]) {
+                return $parsed
+            }
+            if ($null -ne $parsed) {
+                foreach ($prop in $parsed.PSObject.Properties) {
+                    $table[$prop.Name] = $prop.Value
+                }
+            }
+        } catch {
+            return @{}
+        }
     }
-    return @{}
+    return $table
 }
 
 function Save-Pids {

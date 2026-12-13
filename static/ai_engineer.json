@@ -54,7 +54,7 @@
         "Kubernetes",
         "Jenkins",
         "CI/CD",
-        "Terraform (learning/project)",
+        "Terraform",
         "Observability"
       ]
     },
@@ -62,7 +62,7 @@
       "label": "Languages",
       "items": [
         "Python",
-        "Rust (learning/project)",
+        "Rust",
         "JavaScript",
         "SQL"
       ]

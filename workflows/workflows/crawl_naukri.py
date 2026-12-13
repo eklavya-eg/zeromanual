@@ -47,6 +47,8 @@ class CrawledJobData(BaseModel):
     pay_max: Optional[int] = Field(default=None, description="in lpa and inr")
     location: Optional[list[str]] = Field(default=None)
     skills: Optional[list[str]] = Field(default=None)
+    resume_category: Optional[Literal["general resume", "software engineer", "ai engineer", "devops engineer", "backend engineer"]] = Field(default=None, description="resume profile to be used for this application")
+
 
 
 class ScoredJobData(CrawledJobData):
@@ -127,6 +129,7 @@ class CrawlNaukriPayloadBreadCrumb(BaseModel):
             system_prompt=(
 """
 youll receive structured data or sometimes empty, you have to return specific json format or if data is empty then return empty but in exactly same json fomat
+resume_category is a field you have to fill based on job title and company name, if you are not sure then return 'general resume' but if you are sure then return specific resume category from the list of available categories.
 here is the data format:
 class CrawledJobsResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -144,6 +147,7 @@ class CrawledJobData(BaseModel):
     pay_max: Optional[int] = Field(default=None, description="in lpa and inr")
     location: Optional[list[str]] = Field(default=None)
     skills: Optional[list[str]] = Field(default=None)
+    resume_category: Optional[Literal["general resume", "software engineer", "ai engineer", "devops engineer", "backend engineer"]] = Field(default=None, description="resume profile to be used for this application")
 """
             ),
             prompt=json.dumps(results, ensure_ascii=False),
@@ -176,6 +180,7 @@ class CrawledJobData(BaseModel):
                     "experience": job.experience_min or "NA",
                     "location": job.location or [],
                     "score": job.score if isinstance(job, ScoredJobData) else 0,
+                    "resume_category": job.resume_category if job.resume_category else "general resume",
                     "platform": "Naukri",
                     "retry": self.config.retry.model_dump(),
                     "max_browser_steps": self.config.max_browser_steps,
