@@ -89,10 +89,10 @@ def test_success_and_error_still_flush_observability(monkeypatch):
     assert FakeObservability.instances[-1].finished['succeeded']
 
     def fail(*args):
-        raise StepFailedError('fetch_job_description', ValueError('Unavailable'))
+        raise StepFailedError('apply_to_job', ValueError('Unavailable'))
 
     monkeypatch.setattr(tasks, 'JobApplicationWorker', lambda *args: SimpleNamespace(run=fail))
     with pytest.raises(StepFailedError):
         call_task(data)
-    assert FakeObservability.instances[-1].finished['step_failed'] == 'fetch_job_description'
+    assert FakeObservability.instances[-1].finished['step_failed'] == 'apply_to_job'
     assert not FakeObservability.instances[-1].finished['succeeded']

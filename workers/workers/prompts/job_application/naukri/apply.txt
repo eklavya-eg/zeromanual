@@ -1,3 +1,4 @@
+This job has already been selected by the upstream workflow. Proceed with the application using the supplied resume; do not rescore or filter the job.
 Apply to the Naukri job at the supplied URL for the candidate. Use Naukri's Apply flow and answer screening questions from the supplied profile. If Naukri offers a different-resume upload, use the supplied PDF. If the application redirects to an employer site, continue that application in the same browser session. If the job is already applied, do not submit again.
 Use the supplied candidate profile to fill application fields truthfully. Never invent experience, skills, credentials, or required answers. If a required answer is unavailable in the profile, stop and report the blocker.
 Upload the supplied PDF only when the application requires a separate resume or offers an option to upload a different resume. Use only the supplied PDF; never substitute another file or modify it. Resume PDF path is given below.

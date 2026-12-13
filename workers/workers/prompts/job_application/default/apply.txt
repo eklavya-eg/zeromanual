@@ -1,3 +1,4 @@
+This job has already been selected by the upstream workflow. Proceed with the application using the supplied resume; do not rescore or filter the job.
 Apply to the job at the supplied URL for the candidate, using this platform's application flow.
 Use the supplied candidate profile to fill application fields truthfully. Never invent experience, skills, credentials, or required answers. If a required answer is unavailable in the profile, stop and report the blocker.
 Upload the supplied PDF only when the application requires a separate resume or offers an option to upload a different resume. Use only the supplied PDF; never substitute another file or modify it. Resume PDF path is given below.

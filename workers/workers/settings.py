@@ -68,10 +68,8 @@ class Settings(BaseModel):
     browser_agent_url: str
     worker_name: str
     worker_queue: str
-    profile_path: Path
+    profile_path: Path = STATIC_DIR / "profile.yaml"
     resume_pdf_dir: Path = STATIC_DIR / "resume_pdf"
-    llm_provider: Literal["openai", "openrouter"]
-    llm_model: str
 
 
 def _resolve(path: str) -> Path:
@@ -82,12 +80,6 @@ def _resolve(path: str) -> Path:
 def load_settings() -> Settings:
     import os
 
-    provider = os.getenv("LLM_PROVIDER", "openrouter")
-    model = (
-        os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
-        if provider == "openai"
-        else os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free")
-    )
     return Settings(
         database_url=os.environ["DATABASE_URL"],
         broker_url=os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/1"),
@@ -95,8 +87,6 @@ def load_settings() -> Settings:
         browser_agent_url=os.getenv("BROWSER_AGENT_URL", "http://127.0.0.1:8001/invoke"),
         worker_name=os.getenv("WORKER_NAME", "job-application-worker"),
         worker_queue=os.getenv("WORKER_QUEUE", "job-applications"),
-        profile_path=_resolve(os.getenv("PROFILE_DATA_PATH", "static/profile.yaml")),
-        resume_pdf_dir=_resolve(os.getenv("RESUME_PDF_DIR", "static/resume_pdf")),
-        llm_provider=provider,
-        llm_model=model,
+        profile_path=_resolve(os.getenv("PROFILE_DATA_PATH", str(STATIC_DIR / "profile.yaml"))),
+        resume_pdf_dir=_resolve(os.getenv("RESUME_PDF_DIR", str(STATIC_DIR / "resume_pdf"))),
     )

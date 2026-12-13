@@ -10,10 +10,9 @@ from pydantic import ValidationError
 
 from workers.handlers.job_application import JobApplicationWorker, StepFailedError, RESUME_FILES
 from workers.retry import RetryExhaustedError
-from workers.schemas import JobEligibilityResult
 from workers.settings import JobApplicationPayload, RetryPolicy, Settings
 
-JOB_DESCRIPTION = "A backend engineering role using Python and PostgreSQL."
+BROWSER_RESULT = "Application submitted."
 
 
 def payload(**overrides) -> JobApplicationPayload:
@@ -46,7 +45,6 @@ def settings(tmp_path: Path) -> Settings:
         database_url="postgresql://unused", broker_url="redis://unused", result_backend="redis://unused",
         browser_agent_url="http://browser-agent/invoke", worker_name="test-worker", worker_queue="test",
         profile_path=tmp_path / "profile.yaml", resume_pdf_dir=tmp_path / "resume_pdf",
-        llm_provider="openai", llm_model="test",
     )
 
 
@@ -62,6 +60,12 @@ def prepare_inputs(tmp_path):
 @pytest.mark.parametrize("score", [0, 90])
 def test_complete_task_uses_selected_existing_pdf(monkeypatch, tmp_path, category, score):
     prepare_inputs(tmp_path)
+    # Upstream selection is final, even when profile exclusions mention this role.
+    (tmp_path / "profile.yaml").write_text(
+        "identity:\n  full_name: Candidate\nredflags: [No backend roles]\n", encoding="utf-8"
+    )
+    for name in ("OPENAI_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     observability = FakeObservability()
     calls, closed = [], []
     selected = (tmp_path / "resume_pdf" / RESUME_FILES[category or "general resume"]).resolve()
@@ -73,35 +77,32 @@ def test_complete_task_uses_selected_existing_pdf(monkeypatch, tmp_path, categor
             return httpx.Response(204)
         body = json.loads(request.content)
         calls.append(body)
-        if len(calls) == 1:
-            assert "return the complete job description" in body["task"]
-            assert body["available_file_paths"] == []
-        else:
-            assert body["available_file_paths"] == [str(selected)]
-            assert str(selected) in body["task"]
-            assert f"RESUME CATEGORY: {category or 'general resume'}" in body["task"]
-            assert "Naukri's Apply flow" in body["task"]
-            assert "Candidate" in body["task"]
+        assert body["available_file_paths"] == [str(selected)]
+        assert str(selected) in body["task"]
+        assert f"RESUME CATEGORY: {category or 'general resume'}" in body["task"]
+        assert "Naukri's Apply flow" in body["task"]
+        assert "Candidate" in body["task"]
+        assert "redflags" not in body["task"]
+        assert "No backend roles" not in body["task"]
         return httpx.Response(200, json={
             "id": body["id"], "status": "completed",
-            "result": JOB_DESCRIPTION if len(calls) == 1 else "submitted",
+            "result": "submitted",
         })
 
-    worker = JobApplicationWorker(settings(tmp_path), observability, llm=SimpleNamespace())
+    worker = JobApplicationWorker(settings(tmp_path), observability)
     mock_browser_http(monkeypatch, browser)
     result = worker.run(payload(platform="Naukri", resume_category=category, score=score), "run-1")
     assert result.status == "succeeded"
     assert not result.resume_updated
     assert result.resume_path == str(selected)
     assert selected.read_bytes() == original
-    assert len(calls) == 2
-    assert calls[0]["id"] == calls[1]["id"] == result.browser_session_id
+    assert len(calls) == 1
+    assert calls[0]["id"] == result.browser_session_id
     assert closed == [result.browser_session_id]
     assert UUID(result.resume_id).version == UUID(result.browser_session_id).version == 4
-    assert result.resume_id in calls[1]["task"]
+    assert result.resume_id in calls[0]["task"]
     assert [entry[1] for entry in observability.entries if entry[2] == "Step succeeded"] == [
-        "load_profile", "select_resume", "build_browser_task", "load_description_prompt",
-        "fetch_job_description", "check_eligibility", "apply_to_job",
+        "load_profile", "select_resume", "build_browser_task", "apply_to_job",
     ]
     assert not (tmp_path / "output").exists()
 
@@ -123,20 +124,6 @@ def test_payload_only_requires_job_metadata():
 def test_invalid_resume_category_is_rejected(category):
     with pytest.raises(ValidationError):
         payload(resume_category=category)
-
-
-@pytest.mark.parametrize("description", [None, "", "   ", "Not found", {"text": JOB_DESCRIPTION}, "x" * 50_001])
-def test_invalid_job_description_stops_before_application(monkeypatch, tmp_path, description):
-    prepare_inputs(tmp_path)
-    worker = JobApplicationWorker(settings(tmp_path), FakeObservability(), llm=SimpleNamespace())
-    calls, closed = [], []
-    monkeypatch.setattr(worker, "invoke_browser_agent", lambda **kwargs: calls.append(kwargs) or {"result": description})
-    monkeypatch.setattr(worker, "close_browser_session", lambda session_id, value: closed.append(session_id))
-    with pytest.raises(StepFailedError) as exc:
-        worker.run(payload(), "run-1")
-    assert exc.value.step == "fetch_job_description"
-    assert len(calls) == 1
-    assert closed == [calls[0]["session_id"]]
 
 
 @pytest.mark.parametrize("override", ["missing.pdf", "resume.json"])
@@ -169,7 +156,7 @@ def test_concurrent_runs_reuse_pdf_and_isolate_browser_sessions(monkeypatch, tmp
     prepare_inputs(tmp_path)
     worker = JobApplicationWorker(settings(tmp_path), FakeObservability())
     closed = []
-    monkeypatch.setattr(worker, "invoke_browser_agent", lambda **kwargs: {"result": JOB_DESCRIPTION})
+    monkeypatch.setattr(worker, "invoke_browser_agent", lambda **kwargs: {"result": BROWSER_RESULT})
     monkeypatch.setattr(worker, "close_browser_session", lambda session_id, value: closed.append(session_id))
     with ThreadPoolExecutor(max_workers=2) as executor:
         results = list(executor.map(lambda _: worker.run(payload(), "same-run"), range(2)))
@@ -179,22 +166,19 @@ def test_concurrent_runs_reuse_pdf_and_isolate_browser_sessions(monkeypatch, tmp
     assert sorted(closed) == sorted(result.browser_session_id for result in results)
 
 
-@pytest.mark.parametrize("failure_step", ["fetch_job_description", "check_eligibility", "apply_to_job"])
-def test_terminal_step_failure_stops_pipeline(monkeypatch, tmp_path, failure_step):
+def test_application_failure_closes_session(monkeypatch, tmp_path):
     prepare_inputs(tmp_path)
     worker = JobApplicationWorker(settings(tmp_path), FakeObservability())
     closed = []
-    monkeypatch.setattr(worker, "fetch_job_description", lambda *args: JOB_DESCRIPTION)
-    monkeypatch.setattr(worker, "check_eligibility", lambda **kwargs: JobEligibilityResult(is_redflag=False, reason="Eligible"))
-    monkeypatch.setattr(worker, "invoke_browser_agent", lambda **kwargs: {"result": "submitted"})
     monkeypatch.setattr(worker, "close_browser_session", lambda session_id, value: closed.append(session_id))
-    def fail(*args, **kwargs):
-        raise RuntimeError("Step failed")
-    method = "invoke_browser_agent" if failure_step == "apply_to_job" else failure_step
-    monkeypatch.setattr(worker, method, fail)
+
+    def fail(**kwargs):
+        raise RuntimeError("Application failed")
+
+    monkeypatch.setattr(worker, "invoke_browser_agent", fail)
     with pytest.raises(StepFailedError) as exc:
         worker.run(payload(), "run-1")
-    assert exc.value.step == failure_step
+    assert exc.value.step == "apply_to_job"
     assert len(closed) == 1
 
 
@@ -220,13 +204,13 @@ def test_browser_agent_waits_for_queued_instruction_without_resubmitting(
             return httpx.Response(200, json={"status": "running", "id": session_id})
         return httpx.Response(200, json={
             "status": "completed", "id": session_id,
-            "response": {"status": "completed", "result": JOB_DESCRIPTION, "id": session_id},
+            "response": {"status": "completed", "result": BROWSER_RESULT, "id": session_id},
         })
 
     mock_browser_http(monkeypatch, browser)
     monkeypatch.setattr("workers.handlers.job_application.time.sleep", lambda delay: None)
-    result = worker.invoke_browser_agent(task="Read the description", payload=payload(), session_id=session_id)
-    assert result["result"] == JOB_DESCRIPTION
+    result = worker.invoke_browser_agent(task="Apply to job", payload=payload(), session_id=session_id)
+    assert result["result"] == BROWSER_RESULT
     assert [request.method for request in calls] == ["POST", "GET", "GET", "GET"]
 
 
@@ -240,7 +224,7 @@ def test_browser_agent_rejects_failed_or_invalid_responses(monkeypatch, tmp_path
     worker = JobApplicationWorker(settings(tmp_path), FakeObservability())
     mock_browser_http(monkeypatch, lambda request: httpx.Response(200, json=response))
     with pytest.raises((RuntimeError, ValueError)):
-        worker.invoke_browser_agent(task="Read description", payload=payload(), session_id="session-1")
+        worker.invoke_browser_agent(task="Apply to job", payload=payload(), session_id="session-1")
 
 
 def test_browser_agent_does_not_replay_submission_after_read_timeout(monkeypatch, tmp_path: Path) -> None:
@@ -315,5 +299,5 @@ def test_browser_agent_retries_connection_failures(monkeypatch, tmp_path: Path) 
 
     mock_browser_http(monkeypatch, browser)
     with pytest.raises(RetryExhaustedError):
-        worker.invoke_browser_agent(task="Read description", payload=payload(), session_id="session-1")
+        worker.invoke_browser_agent(task="Apply to job", payload=payload(), session_id="session-1")
     assert len(calls) == 3

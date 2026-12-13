@@ -6,22 +6,15 @@ Celery workers that execute long-running application automation while Eye record
 
 ```mermaid
 flowchart LR
-    Producer[Eye/API or producer] -->|JSON task| Redis[(Redis broker DB 1)]
+    Producer[Scored and capped jobs from producer] -->|JSON task| Redis[(Redis broker DB 1)]
     Redis --> Celery[Celery job-application worker]
-    Celery --> Start[(WorkerTaskRun: running)]
     Celery --> Claim{Claim domain/path primary key}
-    Claim -->|Already seen| Duplicate[Skip duplicate before browser/LLM]
-    Claim -->|New job| Static[Shared profile YAML + category PDF]
-    Static --> Fetch[Browser Agent: read job description]
-    Fetch -->|description + retained browser session| LLM[Structured red-flag eligibility check]
-    LLM -->|red flag| Drop[Skip without applying]
-    Duplicate --> Skips[(WorkerSkip: duplicate / redflag)]
-    Drop --> Skips
-    LLM -->|eligible| Browser[Browser Agent: apply selected PDF in same session]
-    Browser --> Job[Job application website]
-    Celery -->|flush on success/failure| Logs[(WorkerLog + final WorkerTaskRun)]
-    Start --> EyeDB[(Shared Eye PostgreSQL)]
-    Logs --> EyeDB
+    Claim -->|Already seen| Duplicate[Skip duplicate]
+    Claim -->|New job| Static[Load shared profile and select category PDF]
+    Static --> Prompt[Load platform application prompt]
+    Prompt --> Browser[Browser Agent: apply with selected PDF]
+    Browser --> Cleanup[Close browser session]
+    Celery --> Logs[(WorkerLog and final WorkerTaskRun)]
 ```
 
 ## Processing flow
@@ -30,14 +23,14 @@ Worker implementation classes live in the [`workers/handlers/`](workers/handlers
 
 [`JobApplicationWorker`](workers/handlers/job_application.py) keeps each step independently testable:
 
-1. `load_profile` reads the candidate's shared `../static/profile.yaml` and validates its redflags.
-2. `select_resume` selects an existing PDF from `../static/resume_pdf/` using `resume_category`. Missing or null categories use the general resume; invalid categories fail payload validation. A missing PDF stops processing before any browser work. No resume JSON is read, tailored, rendered, copied, or overwritten, regardless of score.
-3. `build_browser_task` loads the platform's application prompt and appends job metadata, the profile, category, absolute PDF path, and a per-execution resume UUID. Both prompt files are checked before session allocation.
-4. `fetch_job_description` uses the platform's description prompt in a new browser-session UUID, verifies the title/company, and returns the full description without applying. Invalid descriptions stop the pipeline.
-5. `check_eligibility` evaluates profile redflags with one structured LLM call returning only `is_redflag` and `reason`. It never tailors a resume. Red-flag jobs return `status=skipped` before application. Profiles without redflags need no LLM call. This check applies at every score.
-6. `invoke_browser_agent` applies using the same session and explicitly authorizes only the selected PDF through `available_file_paths`; the description instruction authorizes no uploads. The browser uploads the PDF when a separate resume is required or a different-resume option is offered. Queued instructions are polled through `GET /instructions/{task_id}` with a 600-second limit.
-7. Results retain `browser_session_id`, `resume_id`, and `resume_path`. The resume UUID identifies this execution's selection, not a newly generated file; concurrent executions can safely select the same existing PDF.
-8. A `finally` block calls `DELETE /sessions/{browser_session_id}` after success, red-flag skip, or failure after session allocation. Failures before session allocation do not trigger cleanup.
+The producer scores, filters, and caps jobs before enqueueing them. The worker trusts that selection and does not call an LLM, check eligibility, or fetch the description in a separate instruction.
+
+1. `load_profile` reads the candidate's shared `../static/profile.yaml` for application fields.
+2. `select_resume` selects an existing PDF from `../static/resume_pdf/` using `resume_category`. Missing or null categories use the general resume; invalid categories fail payload validation. A missing PDF stops processing before browser work. Selection is independent of score.
+3. `build_browser_task` loads the platform's `apply.txt` and appends job metadata, candidate application data, category, absolute PDF path, and a per-execution resume UUID. Profile `redflags` are excluded because filtering belongs to the producer. Invalid prompt configuration fails before session allocation.
+4. `invoke_browser_agent` sends one application instruction in a new browser session and authorizes only the selected PDF through `available_file_paths`. The browser navigates to the job, completes the application, and collects key skills as part of that instruction. Queued instructions are polled through `GET /instructions/{task_id}` with a 600-second limit.
+5. Results retain `browser_session_id`, `resume_id`, and `resume_path`. The resume UUID identifies this execution's selection; concurrent executions can select the same existing PDF without modifying it.
+6. A `finally` block calls `DELETE /sessions/{browser_session_id}` after success or failure after session allocation. Failures before session allocation do not trigger cleanup.
 
 ### Resume categories and shared paths
 
@@ -55,9 +48,9 @@ Task-level `profile_path` and `resume_path` overrides remain available; `resume_
 
 ### Platform prompts
 
-All platforms use the same Celery task, queue, and `JobApplicationWorker`. Browser instructions live in [`workers/prompts/job_application/`](workers/prompts/job_application/). Each platform directory contains `fetch_job_description.txt` and `apply.txt`. `platform: "Naukri"` loads `naukri/`; unknown or missing platforms use `default/`.
+All platforms use the same Celery task, queue, and `JobApplicationWorker`. Browser instructions live in [`workers/prompts/job_application/`](workers/prompts/job_application/). Each platform directory contains `apply.txt`. `platform: "Naukri"` loads `naukri/`; unknown or missing platforms use `default/`.
 
-To add custom instructions, copy both files from `default/` into a new platform directory and edit them. Directory names use lowercase platform names, replacing spaces and hyphens with underscores (for example, `Example Jobs` loads `example_jobs/`). Matching ignores case and surrounding whitespace. Known directories with a missing or empty prompt fail before opening a browser. Prompt files contain instructions only; the worker appends task-specific metadata, profile, and resume details. No new worker, queue, or Python registry entry is needed.
+To add custom instructions, copy `default/apply.txt` into a new platform directory and edit it. Directory names use lowercase platform names, replacing spaces and hyphens with underscores (for example, `Example Jobs` loads `example_jobs/`). Matching ignores case and surrounding whitespace. Known directories with a missing or empty prompt fail before opening a browser. Prompt files contain instructions only; the worker appends task-specific metadata, profile, and resume details. No new worker, queue, or Python registry entry is needed.
 
 The browser service implements browser lifecycle management and its TTL; the worker requests explicit termination when finished. DELETE transport failures are retried using the task's retry policy because deletion is idempotent. Cleanup errors are recorded as `close_browser_session` warnings without replacing the application result or masking its original failure; service TTL cleanup remains a fallback when deletion cannot be completed. A retained `browser_session_id` is an audit identifier, not a promise that the browser or its instruction records still exist.
 
@@ -67,7 +60,7 @@ Network-only steps use the argument-based `RetryPolicy`. `strategy` can be `fixe
 
 ## Job identity, duplicate prevention, and skips
 
-Before constructing the worker or starting any browser/LLM work, the Celery entrypoint canonicalizes the job URL and atomically inserts it into `job_applications`:
+Before constructing the worker or starting any browser work, the Celery entrypoint canonicalizes the job URL and atomically inserts it into `job_applications`:
 
 ```text
 https://www.naukri.com/job-listings-123?source=recommendations#apply
@@ -77,11 +70,11 @@ http://www.naukri.com/job-listings-123?tracking=another
 
 `job_applications.job_url` is the **primary key**. It contains only lowercase domain (and nondefault port if present) plus the case-sensitive URL path. Scheme, `?query`, and `#fragment` are removed. The original URL remains in memory for browser navigation, while the persisted `WorkerTaskRun.job_url` and its payload URL use the canonical key. `www` is not silently merged with a different hostname; path casing and trailing slash are preserved. Query-only job identifiers will intentionally collapse to the same identity under this rule, so use path-specific listing URLs.
 
-A unique database insert—not a check-then-insert—ensures two simultaneous workers cannot both claim a URL. If it already exists in **any state**, processing immediately returns `status=skipped`, `skip_reason=duplicate`, without opening a browser or making an LLM call. Failed/red-flag/running entries remain blocked too, because an ambiguous application response must not cause a second submission. An intentional retry requires an operator to review/reset that identity; there is no automatic replay. The ledger prevents repeat processing, not a guarantee that a website accepted an application.
+A unique database insert—not a check-then-insert—ensures two simultaneous workers cannot both claim a URL. If it already exists in **any state**, processing immediately returns `status=skipped`, `skip_reason=duplicate`, without opening a browser. Failed/red-flag/running entries remain blocked too, because an ambiguous application response must not cause a second submission. An intentional retry requires an operator to review/reset that identity; there is no automatic replay. The ledger prevents repeat processing, not a guarantee that a website accepted an application.
 
 Task runs retain their UUID primary keys to preserve every duplicate attempt separately. `worker_skips` stores one record per skipped run with canonical URL, `reason` (`duplicate` or `redflag`), details, and timestamp. A skipped run sets **both `success=false` and `failed=false`**. Logs, run state, skip record, and the claiming job's outcome flush in one transaction; duplicate attempts never overwrite the original job's outcome. Eye's Workers dashboard shows a Skipped metric/status filter and per-task skip reasons; `GET /api/workers/runs/{task_run_id}/skip` exposes the skip record.
 
-Existing task URLs are canonicalized and previously seen jobs are backfilled into the ledger by the migration. Regenerate **both** Eye's and workers' Prisma clients after applying it, then restart those services. Candidate redflags are read from the shared repository `static/profile.yaml` by default.
+Existing task URLs are canonicalized and previously seen jobs are backfilled into the ledger by the migration. Regenerate **both** Eye's and workers' Prisma clients after applying it, then restart those services. Historical red-flag skip records remain readable; the worker no longer creates eligibility skips.
 
 ## Observability behavior
 
@@ -118,7 +111,7 @@ Company name, job title, canonical job URL, INR package, and platform are saved 
 
 The `20261107174500_job_metadata` migration adds the columns without deleting history and backfills existing company/title/pay from payloads. Historical Naukri URLs identify the platform when it was not recorded; unavailable pay remains `"NA"`. Apply Eye's migrations and regenerate both Prisma clients before restarting Eye and the Celery worker.
 
-The description is fetched from the job website, not supplied through Redis. `resume_category` is optional and accepts only the five values listed above.
+`resume_category` is optional and accepts only the five values listed above. The worker does not retrieve a description before applying.
 
 ## Setup
 
@@ -128,7 +121,7 @@ uv sync
 uv run prisma generate --schema ..\eye\prisma\schema.prisma
 ```
 
-Configure the real LLM key in `.env` for the red-flag eligibility check. Browser installation and browser configuration belong to the Browser Agent service; the worker uploads an existing PDF and does not run a local resume renderer.
+Configure the database, Redis, and Browser Agent URL in `.env`. The worker needs no LLM credentials. Browser and model configuration belong to the Browser Agent service.
 
 ## Run the worker
 

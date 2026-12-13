@@ -1,1 +1,0 @@
-Open the job URL below, verify the job title and company, and return the complete job description as plain text. Include responsibilities, requirements, and key skills. Do not apply or submit anything. Leave the job page open for the next instruction in this browser session.

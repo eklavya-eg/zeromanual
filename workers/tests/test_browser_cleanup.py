@@ -1,13 +1,11 @@
 import json
-from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from workers.handlers.job_application import JobApplicationWorker, StepFailedError
 from workers.retry import RetryExhaustedError
-from workers.schemas import JobEligibilityResult
-from test_job_application import FakeObservability, JOB_DESCRIPTION, mock_browser_http, payload, settings, prepare_inputs
+from test_job_application import FakeObservability, BROWSER_RESULT, mock_browser_http, payload, settings, prepare_inputs
 
 
 @pytest.mark.parametrize("agent_url", ["http://browser-agent/invoke", "http://browser-agent/browser/invoke"])
@@ -59,14 +57,11 @@ def test_close_browser_session_reports_unsuccessful_cleanup(monkeypatch, tmp_pat
         worker.close_browser_session("session-1", payload())
 
 
-@pytest.mark.parametrize("redflag", [False, True])
 @pytest.mark.parametrize("cleanup_fails", [False, True])
-def test_run_closes_browser_on_success_or_skip_without_losing_outcome(monkeypatch, tmp_path, redflag, cleanup_fails):
+def test_run_closes_browser_on_success_without_losing_outcome(monkeypatch, tmp_path, cleanup_fails):
     prepare_inputs(tmp_path)
     observability = FakeObservability()
-    worker = JobApplicationWorker(settings(tmp_path), observability, llm=SimpleNamespace(
-        generate=lambda **kwargs: JobEligibilityResult(is_redflag=redflag, reason="Decision")
-    ))
+    worker = JobApplicationWorker(settings(tmp_path), observability)
     monkeypatch.setattr(worker, "load_profile", lambda path: {"redflags": ["Excluded roles"]})
     requests = []
 
@@ -76,13 +71,13 @@ def test_run_closes_browser_on_success_or_skip_without_losing_outcome(monkeypatc
             return httpx.Response(503 if cleanup_fails else 204)
         body = json.loads(request.content)
         return httpx.Response(200, json={
-            "id": body["id"], "status": "completed", "result": JOB_DESCRIPTION,
+            "id": body["id"], "status": "completed", "result": BROWSER_RESULT,
         })
 
     mock_browser_http(monkeypatch, handler)
     result = worker.run(payload(), "run-1")
-    assert result.status == ("skipped" if redflag else "succeeded")
-    assert [request.method for request in requests] == (["POST", "DELETE"] if redflag else ["POST", "POST", "DELETE"])
+    assert result.status == "succeeded"
+    assert [request.method for request in requests] == ["POST", "DELETE"]
     assert requests[-1].url.path == f"/sessions/{result.browser_session_id}"
     assert observability.entries[-1] == (
         "warning" if cleanup_fails else "info", "close_browser_session",
@@ -94,13 +89,12 @@ def test_cleanup_failure_does_not_mask_original_step_failure(monkeypatch, tmp_pa
     prepare_inputs(tmp_path)
     worker = JobApplicationWorker(settings(tmp_path), FakeObservability())
     monkeypatch.setattr(worker, "load_profile", lambda path: {"redflags": ["Excluded roles"]})
-    original_error = RuntimeError("LLM failed")
-    monkeypatch.setattr(worker, "fetch_job_description", lambda *args: JOB_DESCRIPTION)
+    original_error = RuntimeError("Application failed")
 
-    def fail_eligibility(**kwargs):
+    def fail_application(**kwargs):
         raise original_error
 
-    monkeypatch.setattr(worker, "check_eligibility", fail_eligibility)
+    monkeypatch.setattr(worker, "invoke_browser_agent", fail_application)
     calls = []
 
     def handler(request):
@@ -110,7 +104,7 @@ def test_cleanup_failure_does_not_mask_original_step_failure(monkeypatch, tmp_pa
     mock_browser_http(monkeypatch, handler)
     with pytest.raises(StepFailedError) as exc:
         worker.run(payload(), "run-1")
-    assert exc.value.step == "check_eligibility"
+    assert exc.value.step == "apply_to_job"
     assert exc.value.cause is original_error
     assert len(calls) == 1
     assert calls[0].method == "DELETE"
